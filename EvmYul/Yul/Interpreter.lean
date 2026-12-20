@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): `switch` executes only the matching case (or the default).
 import Mathlib.Data.Finmap
 
 import EvmYul.Yul.Ast
@@ -599,13 +600,13 @@ def primCall (fuel : ℕ) (s₀ : State) (prim : Operation .Yul) (args : List Li
           match eval fuel' cond codeOverride s with
             | .error e => .error e
             | .ok (s₁, cond) =>
-              match execSwitchCases fuel' codeOverride s₁ cases' with
-              | .error e => .error e  
-              | .ok branches =>
-                match exec fuel' (.Block default') codeOverride s₁ with
-                | .error e => .error e
-                | .ok s₂ =>
-                  (List.foldr (λ (valᵢ, sᵢ) s ↦ if valᵢ = cond then sᵢ else s) (.ok s₂) branches)
+              -- Modified by RatSOL-labs: execute only the first case whose value equals `cond`, or the
+              -- default if none matches, as the Yul specification requires. The original version executed
+              -- every case and the default eagerly, and returned the default's error (e.g. a `revert` or a
+              -- `return` in `default`) even when a case matched.
+              match cases'.find? (fun c => decide (c.1 = cond)) with
+              | .some (_, body) => exec fuel' (.Block body) codeOverride s₁
+              | .none => exec fuel' (.Block default') codeOverride s₁
 
         -- A `Break` or `Continue` in the pre or post is a compiler error,
         -- so we assume it can't happen and don't modify the state in these
