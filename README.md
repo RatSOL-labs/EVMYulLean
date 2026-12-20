@@ -1,3 +1,5 @@
+> **Unofficial fork.** This is RatSOL-labs' fork of [NethermindEth/EVMYulLean](https://github.com/NethermindEth/EVMYulLean), based on upstream commit [`047f630`](https://github.com/NethermindEth/EVMYulLean/commit/047f63070309f436b66c61e276ab3b6d1169265a), which is licensed under the Apache License 2.0 (see [`license.txt`](license.txt)). It is not affiliated with or endorsed by Nethermind. It serves as the pinned Yul/EVM semantics for Ratsol. Files changed by RatSOL-labs carry a notice saying so, and all changes can be reviewed as the diff against the tag `upstream-047f630`.
+
 This repository contains a formal model of the EVM and Yul in Lean 4.
 Where applicable, the underlying EVM primops are used directly by the Yul model.
 
