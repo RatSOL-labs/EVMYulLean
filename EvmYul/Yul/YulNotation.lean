@@ -1,4 +1,5 @@
--- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1; a `switch` without
+-- `default` gets an empty default. See README.md (fork notice).
 import EvmYul.Yul.Ast
 import Lean.Parser
 import EvmYul.Operations
@@ -272,8 +273,10 @@ partial def translateStmt (stmt : TSyntax `stmt) : TermElabM Term :=
     let f (litCase : TSyntax `term × Array Term) : TermElabM Term := do
       let (lit, cs) := litCase; `(($lit, [$cs,*]))
     let switchCases ← lits.zip cases |>.mapM f
+    -- Modified by RatSOL-labs: a `switch` without `default` does nothing when no case matches.
+    -- The original version used `default { break }`, which left a loop around the `switch`.
     let dflt ← match dflts with
-                 | .none => `([.Break])
+                 | .none => `([])
                  | .some dflts => `([$(←dflts.mapM translateStmt),*])
     `(Stmt.Switch $expr [$switchCases,*] $dflt)
 
@@ -437,6 +440,11 @@ example : <s
   case 42 { continue }
   default { break }
 > = Stmt.Switch (Expr.Var "a") [(⟨42⟩, [.Continue])] [.Break] := rfl
+
+example : <s
+  switch a
+  case 42 { continue }
+> = Stmt.Switch (Expr.Var "a") [(⟨42⟩, [.Continue])] [] := rfl
 
 example : <s let a, b, c > = Stmt.Let ["a", "b", "c"] .none := rfl
 example : <s revert(0, 0) > = Stmt.ExprStmtCall (.Call (Sum.inl (.System (.REVERT))) [(Expr.Lit ⟨0⟩), (Expr.Lit ⟨0⟩)]) := rfl
