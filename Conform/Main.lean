@@ -1,4 +1,5 @@
--- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1; the runner also works
+-- without `nproc`. See README.md (fork notice).
 import Conform.TestRunner
 import EvmYul.FFI.ffi
 
@@ -87,12 +88,19 @@ def testFiles (root               : System.FilePath)
       else failedTests := failedTests.push test
   return (numSuccess, failedTests)
 
+/-- Number of processors: `nproc` (Linux), else `sysctl -n hw.ncpu` (macOS), else 1. -/
 def nproc : IO Nat := do
-  let out ← IO.Process.output {cmd := "nproc", stdin := .null}
-  return out.stdout.trimAscii.toString.toNat? |>.getD 1
+  for (cmd, args) in [("nproc", #[]), ("sysctl", #["-n", "hw.ncpu"])] do
+    try
+      let out ← IO.Process.output {cmd, args, stdin := .null}
+      if let some n := out.stdout.trimAscii.toString.toNat? then return n
+    catch _ => pure ()
+  return 1
 
 def main (args : List String) : IO UInt32 := do
-  let NumThreads : ℕ := args.head? <&> String.toNat! |>.getD (←nproc)
+  let NumThreads : ℕ ← match args.head? with
+    | some n => pure n.toNat!
+    | none => nproc
 
   let ExpectedToFail : Std.HashSet String := {
     "invalid_block_blob_count.json[src/GeneralStateTestsFiller/Pyspecs/cancun/eip4844_blobs/test_blob_txs.py::test_invalid_block_blob_count[fork_Cancun-blockchain_test--blobs_per_tx_(7,)]]",
