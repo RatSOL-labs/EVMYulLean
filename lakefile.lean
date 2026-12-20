@@ -13,6 +13,9 @@ require mathlib from git
 package «evmyul» {
   moreLeanArgs := #["-DautoImplicit=false"]
   moreServerOptions := #[⟨`autoImplicit, false⟩]
+  -- The sources do not use the module system yet; without this, Lake warns once per Mathlib import
+  -- in every module, which makes build traces hundreds of megabytes each.
+  allowNonModules := true
 }
 
 def cloneWithCache (pkg : NPackage _package.name) (dirname url : String) : FetchM (Job GitRepo) := do
