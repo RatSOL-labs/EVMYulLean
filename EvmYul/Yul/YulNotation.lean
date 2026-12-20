@@ -1,5 +1,5 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1; a `switch` without
--- `default` gets an empty default. See README.md (fork notice).
+-- `default` gets an empty default, and more builtins are named. See README.md (fork notice).
 import EvmYul.Yul.Ast
 import Lean.Parser
 import EvmYul.Operations
@@ -197,12 +197,25 @@ def parseFunction : String → PrimOp ⊕ Identifier
   | "delegatecall" => .inl .DELEGATECALL
   | "callcode" => .inl .CALLCODE
   -- | "loadimmutable" => .inl  .LOADI
-  -- | "log0" => .inl .LOG0
+  | "log0" => .inl .LOG0
   | "log1" => .inl .LOG1
   | "log2" => .inl .LOG2
   | "log3" => .inl .LOG3
   | "log4" => .inl .LOG4
   | "number" => .inl .NUMBER
+  -- Added by RatSOL-labs: builtins the semantics has but the notation did not name. Without these
+  -- names, a call such as `stop()` became a call to a missing user function.
+  | "stop" => .inl .STOP
+  | "invalid" => .inl .INVALID
+  | "mstore8" => .inl .MSTORE8
+  | "mcopy" => .inl .MCOPY
+  | "tload" => .inl .TLOAD
+  | "tstore" => .inl .TSTORE
+  | "basefee" => .inl .BASEFEE
+  | "blobbasefee" => .inl .BLOBBASEFEE
+  | "blobhash" => .inl .BLOBHASH
+  | "prevrandao" => .inl .PREVRANDAO
+  | "selfdestruct" => .inl .SELFDESTRUCT
   | userF => .inr userF
 
 partial def translateExpr (expr : TSyntax `expr) : TermElabM Term :=
@@ -447,6 +460,8 @@ example : <s
 > = Stmt.Switch (Expr.Var "a") [(⟨42⟩, [.Continue])] [] := rfl
 
 example : <s let a, b, c > = Stmt.Let ["a", "b", "c"] .none := rfl
+example : <s stop() > = Stmt.ExprStmtCall (.Call (Sum.inl .STOP) []) := rfl
+example : <s tstore(0, 1) > = Stmt.ExprStmtCall (.Call (Sum.inl .TSTORE) [Expr.Lit ⟨0⟩, Expr.Lit ⟨1⟩]) := rfl
 example : <s revert(0, 0) > = Stmt.ExprStmtCall (.Call (Sum.inl (.System (.REVERT))) [(Expr.Lit ⟨0⟩), (Expr.Lit ⟨0⟩)]) := rfl
 example : <s if 1 { leave } > = Stmt.If (.Lit ⟨1⟩) [Stmt.Leave] := rfl
 example : <s {
