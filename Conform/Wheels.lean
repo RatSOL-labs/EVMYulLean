@@ -32,7 +32,7 @@ def getObjValAsD! (j : Json) (α : Type) [FromJson α] [Inhabited α] (k : Strin
 
 def getObjVals?
   (self : Json) (α β : Type) [Ord α] [FromJson α] [FromJson β] : Except String (RBTree.RBMap α β compare) := do
-  let keys ← Array.map Sigma.fst <$> RBNode.toArray <$> self.getObj?
+  let keys ← Std.TreeMap.Raw.keysArray <$> self.getObj?
   let mut result : RBTree.RBMap α β compare := ∅
   for k in keys do
     if let .ok key := FromJson.fromJson? k then
@@ -103,7 +103,7 @@ end DebuggingAndProfiling
 end EvmYul
 
 def computeToList! {α}
-                   [LE α] [IsTrans α (· ≤ ·)] [IsAntisymm α (· ≤ ·)] [IsTotal α (· ≤ ·)]
+                   [LE α] [IsTrans α (· ≤ ·)] [Std.Antisymm (α := α) (· ≤ ·)] [Std.Total (α := α) (· ≤ ·)]
                    [DecidableRel (α := α) (· ≤ ·)] (m : Multiset α) : List α :=
   m.sort (· ≤ ·)
 
@@ -111,16 +111,3 @@ def RBTree.RBMap.partition {α β : Type} {cmp : α → α → Ordering}
   (t : RBTree.RBMap α β cmp) (p : α → β → Bool) : RBTree.RBMap α β cmp × RBTree.RBMap α β cmp :=
   (t.filter p, t.filter (λ k v ↦ not (p k v)))
 
-namespace Std
-
-namespace HashSet
-
-def diff {α : Type} [DecidableEq α] [Hashable α] (a b : HashSet α) : HashSet α := Id.run do
-  let mut res := a
-  for elem in b do
-    res := res.erase elem
-  return res
-
-end HashSet
-
-end Std
