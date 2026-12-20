@@ -744,7 +744,7 @@ def Θ (fuel : Nat)
   let σ'₁ :=
     match σ.find? r with
       | none =>
-        if v != ⟨0⟩ then
+        if v != (⟨0⟩ : UInt256) then
           σ.insert r { (default : Account .EVM) with balance := v}
         else
           σ
@@ -782,7 +782,7 @@ def Θ (fuel : Nat)
   let (createdAccounts, z, σ'', g', A'', out) ←
     match c with
       | ToExecute.Precompiled p =>
-        match p with
+        match p.val with
           | 1  => .ok <| (∅, Ξ_ECREC σ₁ g A I)
           | 2  => .ok <| (∅, Ξ_SHA256 σ₁ g A I)
           | 3  => .ok <| (∅, Ξ_RIP160 σ₁ g A I)
