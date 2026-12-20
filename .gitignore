@@ -5,5 +5,6 @@ __pycache__/
 sha2/
 blake2/
 keccak256/
-out_*# Conformance logs (lake test)
+out_*
+# Conformance logs (lake test)
 tests_*.txt
