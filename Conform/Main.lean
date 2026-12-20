@@ -1,5 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1; the runner also works
--- without `nproc` and logs full test paths. See README.md (fork notice).
+-- without `nproc`, logs full test paths and unparsed tests, and matches failures against
+-- `ExpectedToFail`. See README.md (fork notice).
 import Conform.TestRunner
 import EvmYul.FFI.ffi
 
@@ -87,7 +88,9 @@ def testFiles (root               : System.FilePath)
       log file test res phase
       if res.isNone
       then numSuccess := numSuccess + 1
-      else failedTests := failedTests.push test
+      -- Modified by RatSOL-labs: record `file.json[test]`, the form `ExpectedToFail` uses. With the
+      -- test name alone, no failure ever matched that list and the runner always exited with 1.
+      else failedTests := failedTests.push s!"{file.fileName.get!}[{test}]"
   unless discardedFiles.isEmpty do
     IO.println s!"Discarded (could not be parsed, not counted below): {discardedFiles.size}"
   return (numSuccess, failedTests)
