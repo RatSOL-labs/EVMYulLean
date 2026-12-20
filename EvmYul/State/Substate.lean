@@ -1,3 +1,5 @@
+-- Modified by RatSOL-labs (2026-12-20): the bloom filter buffer uses `ffi.ByteArray.zeroesNat`
+-- instead of the `USize`-indexed `ffi.ByteArray.zeroes`.
 import Batteries.Data.RBMap
 import EvmYul.UInt256
 import EvmYul.Wheels
@@ -62,7 +64,7 @@ def A0 : Substate := { (default : Substate) with accessedAccounts := π }
 
 -- See the Bloom filter function M
 def bloomFilter (a : Array ByteArray) : ByteArray  :=
-  let zeroes : ByteArray := ffi.ByteArray.zeroes 256
+  let zeroes : ByteArray := ffi.ByteArray.zeroesNat 256
   a.foldl set3Bits zeroes
  where
   setBit (bytes256 : ByteArray) (bitIndex : ℕ) : ByteArray :=

@@ -1,3 +1,6 @@
+-- Modified by RatSOL-labs (2026-12-20): `ByteArray.zeroes` is now a pure definition (still `@[extern]`,
+-- so compiled code keeps the C implementation) and `ByteArray.zeroesNat` was added, so the Lean kernel
+-- can reason about zero padding. See README.md (fork notice).
 namespace ffi
 
 @[extern "sha256"]
@@ -14,8 +17,12 @@ def BLAKE2 (d : ByteArray) : Except String ByteArray := do
   if d[212]! ∉ [0, 1].map Nat.toUInt8 then throw "error"
   return BLAKE2Compress d
 
+-- Pure definition for the kernel; compiled code still uses the C implementation.
 @[extern "memset_zero"]
-opaque ByteArray.zeroes (n : USize) : ByteArray
+def ByteArray.zeroes (n : USize) : ByteArray := ⟨Array.replicate n.toNat 0⟩
+
+-- Nat-indexed zero padding, so the kernel never meets USize.
+def ByteArray.zeroesNat (n : Nat) : ByteArray := ⟨Array.replicate n 0⟩
 
 @[extern "keccak256"]
 opaque keccak256 (input : @& ByteArray) (len : USize) : ByteArray
