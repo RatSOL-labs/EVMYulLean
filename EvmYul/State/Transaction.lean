@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import Mathlib.Data.List.AList
 
 import EvmYul.UInt256
@@ -8,7 +9,7 @@ import EvmYul.State.Substate
 
 namespace EvmYul
 
-open Batteries (RBMap RBSet)
+open RBTree (RBMap RBSet)
 
 -- "All transaction types specify a number of common fields:"
 /--

@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import Mathlib.Data.Nat.Log
 
 import EvmYul.EVM.State
@@ -177,9 +178,8 @@ def Cgascap (t r : AccountAddress) (val g : UInt256) (σ : AccountMap .EVM) (μ 
     g.toNat
 
 def Ccallgas (t r : AccountAddress) (val g : UInt256) (σ : AccountMap .EVM) (μ : MachineState) (A : Substate) : ℕ :=
-  match val with
-    | ⟨0⟩ => Cgascap t r val g σ μ A
-    | _ => Cgascap t r val g σ μ A + GasConstants.Gcallstipend
+  if val = ⟨0⟩ then Cgascap t r val g σ μ A
+  else Cgascap t r val g σ μ A + GasConstants.Gcallstipend
 
 /--
 NB Assumes stack coherence.

@@ -1,12 +1,22 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import Lake
 open Lake DSL System
 
+-- `Batteries.RBMap` moved out of Batteries into batteries-recycling (namespace `RBTree`).
+-- Pinned to the last commit on Lean v4.37.0 before it moved to v4.38.0-rc1.
+require «batteries-recycling» from git
+  "https://github.com/leanprover-community/batteries-recycling"@"77405764ee0ab7a3b067261c03a6d0d804646318"
+
+-- Mathlib comes last so that its pinned versions of shared dependencies (Batteries) win.
 require mathlib from git
-  "https://github.com/leanprover-community/mathlib4.git"@"v4.22.0"
+  "https://github.com/leanprover-community/mathlib4.git"@"v4.37.1"
 
 package «evmyul» {
   moreLeanArgs := #["-DautoImplicit=false"]
   moreServerOptions := #[⟨`autoImplicit, false⟩]
+  -- The sources do not use the module system yet; without this, Lake warns once per Mathlib import
+  -- in every module, which makes build traces hundreds of megabytes each.
+  allowNonModules := true
 }
 
 def cloneWithCache (pkg : NPackage _package.name) (dirname url : String) : FetchM (Job GitRepo) := do
@@ -61,7 +71,7 @@ extern_lib libleanffi pkg := do
     discard <| IO.Process.run {cmd := "git", args := #["submodule", "update", "--init"]}
 
   let name := nameToStaticLib "leanffi"
-  buildStaticLib (pkg.nativeLibDir / name) #[sha256O, keccak256, ffiO]
+  buildStaticLib (pkg.staticLibDir / name) #[sha256O, keccak256, ffiO]
 
 lean_lib «Conform»
 

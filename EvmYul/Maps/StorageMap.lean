@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 /-
 We need a more unified approach to maps.
 
@@ -17,7 +18,7 @@ a'la `Finmap`.
 TODO - All of this is very ugly.
 -/
 
-import Batteries.Data.RBMap
+import RBTree
 import Mathlib.Data.Multiset.Sort
 
 import EvmYul.Wheels
@@ -30,7 +31,7 @@ namespace EvmYul
 
 section RemoveLater
 
-abbrev Storage : Type := Batteries.RBMap UInt256 UInt256 compare
+abbrev Storage : Type := RBTree.RBMap UInt256 UInt256 compare
 
 def Storage.toFinmap (self : Storage) : Finmap (λ _ : UInt256 ↦ UInt256) :=
   self.foldl (init := ∅) λ acc k v ↦ acc.insert (UInt256.ofNat k.1) v

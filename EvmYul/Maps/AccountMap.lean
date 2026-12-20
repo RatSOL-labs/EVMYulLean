@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 /-
 We need a more unified approach to maps.
 
@@ -17,7 +18,7 @@ a'la `Finmap`.
 TODO - All of this is very ugly.
 -/
 
-import Batteries.Data.RBMap
+import RBTree
 
 import EvmYul.Wheels
 
@@ -30,7 +31,7 @@ namespace EvmYul
 
 section RemoveLater
 
-abbrev AddrMap (α : Type) [Inhabited α] := Batteries.RBMap AccountAddress α compare
+abbrev AddrMap (α : Type) [Inhabited α] := RBTree.RBMap AccountAddress α compare
 abbrev AccountMap (τ : OperationType) := AddrMap (Account τ)
 abbrev PersistentAccountMap (τ : OperationType) := AddrMap (PersistentAccountState τ)
 def AccountMap.toPersistentAccountMap (τ : OperationType) (a : AccountMap τ) : PersistentAccountMap τ :=

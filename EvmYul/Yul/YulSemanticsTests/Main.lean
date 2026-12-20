@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import EvmYul.Yul.Interpreter
 import EvmYul.Yul.YulNotation
 
@@ -361,7 +362,7 @@ functions := (∅ : Finmap (fun (_ : YulFunctionName) ↦ Yul.Ast.FunctionDefini
     { code := storageCode
     , balance := ⟨1000⟩
     , nonce := ⟨0⟩ 
-    , storage := Batteries.RBMap.ofList [(⟨0⟩, ⟨21⟩)] compare
+    , storage := RBTree.RBMap.ofList [(⟨0⟩, ⟨21⟩)] compare
     , tstorage := ∅
     }
   let callerCode : YulContract := 
@@ -1173,7 +1174,7 @@ let storage2Account : Account .Yul :=
     , tstorage := ∅
     }
     
-  let accountMap : AccountMap .Yul := Batteries.RBMap.insert ∅ storageAddress storageAccount
+  let accountMap : AccountMap .Yul := RBTree.RBMap.insert ∅ storageAddress storageAccount
                                       |>.insert callerAddress callerAccount
                                       |>.insert caller2Address caller2Account
                                       |>.insert storage2Address storage2Account

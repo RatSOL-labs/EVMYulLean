@@ -1,4 +1,5 @@
-import Batteries.Data.RBMap
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
+import RBTree
 
 import EvmYul.MachineState
 
@@ -18,7 +19,7 @@ def writeBytes
 
 namespace MachineState
 
-open Batteries (RBMap)
+open RBTree (RBMap)
 
 -- Appendix H, (320)
 def M (s f l : ℕ) : ℕ :=

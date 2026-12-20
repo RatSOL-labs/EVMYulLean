@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import EvmYul.Operations
 
 import EvmYul.Yul.State
@@ -22,7 +23,6 @@ import EvmYul.SpongeHash.Keccak256
 --
 
 import Mathlib.Data.BitVec
-import Mathlib.Data.Array.Defs
 import Mathlib.Data.Finmap
 import Mathlib.Data.List.Defs
 import EvmYul.Data.Stack
@@ -221,7 +221,7 @@ def step {τ : OperationType} (op : Operation τ) (arg : Option (UInt256 × Nat)
     match τ with
       | .EVM => dbg_trace op.pretty; pure ()
       | .Yul => dbg_trace op.pretty; pure ()
-  match τ, op with
+  pure <| match τ, op with
     -- TODO: Revisit STOP, this is likely not the best way to do it.
     | τ, .STOP =>
       match τ with

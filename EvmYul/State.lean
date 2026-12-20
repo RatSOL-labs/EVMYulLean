@@ -1,4 +1,5 @@
-import Batteries.Data.RBMap
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
+import RBTree
 import Mathlib.Data.Finset.Basic
 
 import EvmYul.State.ExecutionEnv
@@ -32,7 +33,7 @@ structure State (τ : OperationType) where
   executionEnv        : ExecutionEnv τ
   blocks              : ProcessedBlocks
   genesisBlockHeader  : BlockHeader
-  createdAccounts     : Batteries.RBSet AccountAddress compare
+  createdAccounts     : RBTree.RBSet AccountAddress compare
 deriving Inhabited
 
 def State.blockHashes {τ} (self : State τ) : Array UInt256 :=

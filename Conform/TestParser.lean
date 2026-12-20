@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import Lean.Data.Json
 
 import EvmYul.Wheels
@@ -182,7 +183,7 @@ instance : FromJson TestMap where
 end FromJson
 
 def testNamesOfTest (test : Lean.Json) : Except String (Array String) :=
-  test.getObj? <&> (·.toArray.map Sigma.fst)
+  test.getObj? <&> Std.TreeMap.Raw.keysArray
 
 section PrettyPrinter
 

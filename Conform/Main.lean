@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import Conform.TestRunner
 import EvmYul.FFI.ffi
 
@@ -5,12 +6,12 @@ def TestsSubdir : System.FilePath := "BlockchainTests"
 def isTestFile (file : System.FilePath) : Bool := file.extension.option false (· == "json")
 
 private def basicSuccess (name : System.FilePath)
-                         (result : Batteries.RBMap String EvmYul.Conform.TestResult compare) : IO Bool := do
+                         (result : RBTree.RBMap String EvmYul.Conform.TestResult compare) : IO Bool := do
   if result.all (λ _ v ↦ v.isNone)
   then IO.println s!"SUCCESS! - {name}"; pure true
   else pure false
 
-private def success (result : Batteries.RBMap String EvmYul.Conform.TestResult compare) : Array String × Array String :=
+private def success (result : RBTree.RBMap String EvmYul.Conform.TestResult compare) : Array String × Array String :=
   let (succeeded, failed) := result.partition (λ _ v ↦ v.isNone)
   (succeeded.keys, failed.keys)
 
@@ -58,7 +59,7 @@ def testFiles (root               : System.FilePath)
       λ (json, filepath) ↦
         match json.getObj? with
         | .error _ => panic! "Malformed test json."
-        | .ok x => (filepath, x.toArray.map Sigma.fst |>.filter isToBeTested)  
+        | .ok x => (filepath, x.keysArray |>.filter isToBeTested)  
 
   let mut tasks : Array (Task _) := .empty
   let mut thread := 0
@@ -88,7 +89,7 @@ def testFiles (root               : System.FilePath)
 
 def nproc : IO Nat := do
   let out ← IO.Process.output {cmd := "nproc", stdin := .null}
-  return out.stdout.trim.toNat? |>.getD 1
+  return out.stdout.trimAscii.toString.toNat? |>.getD 1
 
 def main (args : List String) : IO UInt32 := do
   let NumThreads : ℕ := args.head? <&> String.toNat! |>.getD (←nproc)

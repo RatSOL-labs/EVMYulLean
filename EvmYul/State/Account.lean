@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import EvmYul.Maps.StorageMap
 import EvmYul.SpongeHash.Keccak256
 
@@ -12,8 +13,8 @@ namespace EvmYul
   Precompiled contract addresses.
   (142) `π ≡ {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}`
 -/
-def π : Batteries.RBSet AccountAddress compare :=
-  Batteries.RBSet.ofList ((List.range 11).tail.map (Fin.ofNat _)) compare
+def π : RBTree.RBSet AccountAddress compare :=
+  RBTree.RBSet.ofList ((List.range 11).tail.map (Fin.ofNat _)) compare
 
 inductive ToExecute (τ : OperationType) where
   | Code (code : Yul.Ast.contractCode τ)
