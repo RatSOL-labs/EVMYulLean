@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 /-
 Human-eyeball friendly version of various data used throughout the project.
 Mostly used for debugging, possibly for reporting.

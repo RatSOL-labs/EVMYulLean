@@ -1,5 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-20): the bloom filter buffer uses `ffi.ByteArray.zeroesNat`
 -- instead of the `USize`-indexed `ffi.ByteArray.zeroes`.
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import RBTree
 import EvmYul.UInt256
 import EvmYul.Wheels

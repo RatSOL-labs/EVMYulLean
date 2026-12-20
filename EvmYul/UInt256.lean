@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import Init.Data.Nat.Div
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Fin.Basic

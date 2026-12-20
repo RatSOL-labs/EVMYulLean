@@ -1,5 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-20): zero padding uses `ffi.ByteArray.zeroesNat` instead of the
 -- `USize`-indexed `ffi.ByteArray.zeroes`, so `calldataload` and related reads are provable in the kernel.
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import EvmYul.UInt256
 import Mathlib.Data.Finmap
 import EvmYul.FFI.ffi

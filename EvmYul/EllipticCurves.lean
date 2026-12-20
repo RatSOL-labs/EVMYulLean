@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 -- Requires the following python packages: coincurve, typing-extensions
 
 import EvmYul.Wheels
