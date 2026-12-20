@@ -1,6 +1,12 @@
 import Lake
 open Lake DSL System
 
+-- `Batteries.RBMap` moved out of Batteries into batteries-recycling (namespace `RBTree`).
+-- Pinned to the last commit on Lean v4.37.0 before it moved to v4.38.0-rc1.
+require «batteries-recycling» from git
+  "https://github.com/leanprover-community/batteries-recycling"@"77405764ee0ab7a3b067261c03a6d0d804646318"
+
+-- Mathlib comes last so that its pinned versions of shared dependencies (Batteries) win.
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git"@"v4.37.1"
 

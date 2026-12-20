@@ -1,6 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-20): the bloom filter buffer uses `ffi.ByteArray.zeroesNat`
 -- instead of the `USize`-indexed `ffi.ByteArray.zeroes`.
-import Batteries.Data.RBMap
+import RBTree
 import EvmYul.UInt256
 import EvmYul.Wheels
 import EvmYul.State.Account
@@ -49,11 +49,11 @@ The `Substate` `A`. Section 6.1.
 - `logSeries`          `Aₗ`
 -/
 structure Substate where
-  selfDestructSet     : Batteries.RBSet AccountAddress compare
-  touchedAccounts     : Batteries.RBSet AccountAddress compare
+  selfDestructSet     : RBTree.RBSet AccountAddress compare
+  touchedAccounts     : RBTree.RBSet AccountAddress compare
   refundBalance       : UInt256
-  accessedAccounts    : Batteries.RBSet AccountAddress compare
-  accessedStorageKeys : Batteries.RBSet (AccountAddress × UInt256) Substate.storageKeysCmp
+  accessedAccounts    : RBTree.RBSet AccountAddress compare
+  accessedStorageKeys : RBTree.RBSet (AccountAddress × UInt256) Substate.storageKeysCmp
   logSeries           : LogSeries
   deriving BEq, Inhabited, Repr
 
