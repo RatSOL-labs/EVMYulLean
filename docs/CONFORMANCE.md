@@ -1,6 +1,6 @@
 # Conformance with the Ethereum tests
 
-RatSOL-labs, 2026-12-20. Fork state: `ratsol-v0.3` with the conformance runner changes on the same branch as this file.
+RatSOL-labs, 2026-12-20. Fork state of the full run: `ratsol-v0.3` with the runner's `nproc` fallback and full test paths in the logs (the Yul fixes on the same branch do not touch the EVM interpreter). The RIPEMD-160 and expected-failure fixes below came after the full run.
 
 ## What this tests, and what it does not
 
@@ -22,6 +22,8 @@ RatSOL-labs, 2026-12-20. Fork state: `ratsol-v0.3` with the conformance runner c
 - `GasUsedHigherThanBlockGasLimitButNotWithRefundsSuicideLast_Cancun`: `TransactionException.GAS_ALLOWANCE_EXCEEDED`.
 
 Both are about block and transaction validation, not about executing EVM code.
+
+The runner did not recognise these two as expected: it recorded failures by test name, while `ExpectedToFail` lists them as `file.json[test]`, so it exited with 1 whenever any test failed. Failures are now recorded in the list's form. On a small test tree, the two expected failures alone now give exit code 0, and one more failure gives 1.
 
 The first run passed 22,297 tests. 33 more failed because the RIPEMD-160 helper (`EvmYul/EllipticCurvesPy/rip160.py`) loaded `libssl.so`, which does not exist on macOS, so every call to the RIPEMD-160 precompile returned a wrong result. This was an environment problem in the helper, not in the semantics. After making that load conditional, the 33 tests were run again on their own and all passed. No test was discarded as unparsable.
 

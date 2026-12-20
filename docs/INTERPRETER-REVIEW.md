@@ -15,7 +15,7 @@ Reviewed in full:
 
 Skimmed only: the `CALL`, `STATICCALL`, `DELEGATECALL` and `CALLCODE` branches of `primCall`. External calls are outside Ratsol's first supported subset.
 
-Each suspicion was checked by running a small program on the interpreter and on the EVM. These programs became the differential test in [`ratsol-lean`](https://github.com/RatSOL-labs/ratsol-lean) (`difftest/`): 43 Yul programs, each compiled with `solc` from the exact text that the Lean side elaborates and run on the EVM (Foundry), comparing status, return data and storage. Before the fixes below, 35 of 43 agreed; after them, 43 of 43. Each fix also has regression proofs in `ratsol-lean` (`test/RatsolTest/Semantics/`).
+Each suspicion was checked by running a small program on the interpreter and on the EVM. These programs became the differential test in [`ratsol-lean`](https://github.com/RatSOL-labs/ratsol-lean) (`difftest/`): 43 Yul programs, each compiled with `solc` from the exact text that the Lean side elaborates and run on the EVM (Foundry), comparing status, return data and storage. Before the fixes below, 35 of 43 agreed; after them, 43 of 43. Bugs 1, 2 and 4 also have regression proofs in `ratsol-lean` (`test/RatsolTest/Semantics/`); bug 3 has `rfl` examples in the notation file.
 
 ## Bugs, fixed in this fork
 
