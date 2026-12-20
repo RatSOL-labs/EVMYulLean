@@ -220,7 +220,7 @@ def step {τ : OperationType} (op : Operation τ) (arg : Option (UInt256 × Nat)
     match τ with
       | .EVM => dbg_trace op.pretty; pure ()
       | .Yul => dbg_trace op.pretty; pure ()
-  match τ, op with
+  pure <| match τ, op with
     -- TODO: Revisit STOP, this is likely not the best way to do it.
     | τ, .STOP =>
       match τ with
