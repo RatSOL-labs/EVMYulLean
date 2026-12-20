@@ -1,6 +1,8 @@
 > **Unofficial fork.** This is RatSOL-labs' fork of [NethermindEth/EVMYulLean](https://github.com/NethermindEth/EVMYulLean), based on upstream commit [`047f630`](https://github.com/NethermindEth/EVMYulLean/commit/047f63070309f436b66c61e276ab3b6d1169265a), which is licensed under the Apache License 2.0 (see [`license.txt`](license.txt)). It is not affiliated with or endorsed by Nethermind. It serves as the pinned Yul/EVM semantics for Ratsol. Files changed by RatSOL-labs carry a notice saying so, and all changes can be reviewed as the diff against the tag `upstream-047f630`.
 >
 > The fork builds with Lean and Mathlib v4.37.1 (upstream uses v4.22.0). Because Batteries moved `RBMap` and `RBSet` out, they now come from [batteries-recycling](https://github.com/leanprover-community/batteries-recycling) (same code, namespace `RBTree`).
+>
+> Fixes to the Yul semantics and its `<s ... >` notation (`switch` runs only the matching case; a block stops at `break`, `continue` and `leave`; a `switch` without `default` gets an empty default; more builtins are named) are described in [`docs/INTERPRETER-REVIEW.md`](docs/INTERPRETER-REVIEW.md). Results of the Ethereum conformance tests on this fork are in [`docs/CONFORMANCE.md`](docs/CONFORMANCE.md).
 
 This repository contains a formal model of the EVM and Yul in Lean 4.
 Where applicable, the underlying EVM primops are used directly by the Yul model.

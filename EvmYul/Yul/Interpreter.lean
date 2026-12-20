@@ -1,4 +1,5 @@
--- Modified by RatSOL-labs (2026-12-20): `switch` executes only the matching case (or the default).
+-- Modified by RatSOL-labs (2026-12-20): `switch` executes only the matching case (or the default),
+-- and a block stops at `break`, `continue` or `leave`.
 import Mathlib.Data.Finmap
 
 import EvmYul.Yul.Ast
@@ -564,6 +565,11 @@ def primCall (fuel : ℕ) (s₀ : State) (prim : Operation .Yul) (args : List Li
           let s₁ := exec fuel' stmt codeOverride s
           match s₁ with
             | .error e => .error e
+            -- Modified by RatSOL-labs: after `break`, `continue` or `leave` the rest of the block is
+            -- skipped. The original version ran it on the checkpoint state, where a later `sstore`
+            -- raised `StaticModeViolation`, `revert` or `return` still ended the call, and variables
+            -- read as 0.
+            | .ok s₁@(.Checkpoint _) => .ok s₁
             | .ok s₁ => exec fuel' (.Block stmts) codeOverride s₁
 
         | .Let vars exprOption =>

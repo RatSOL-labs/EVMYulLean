@@ -1,7 +1,13 @@
 import sys
 import hashlib
 import ctypes
-ctypes.CDLL("libssl.so").OSSL_PROVIDER_load(None, b"legacy")
+# Modified by RatSOL-labs (2026-12-20): load the OpenSSL legacy provider only where libssl.so exists.
+# OpenSSL 3 on Linux needs it for RIPEMD-160; on macOS there is no libssl.so, and the unconditional
+# load made this script fail, so every RIPEMD-160 precompile call returned a wrong result.
+try:
+    ctypes.CDLL("libssl.so").OSSL_PROVIDER_load(None, b"legacy")
+except OSError:
+    pass
 
 from base_types import Bytes
 
