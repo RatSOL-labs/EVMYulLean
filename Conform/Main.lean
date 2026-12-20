@@ -1,5 +1,5 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1; the runner also works
--- without `nproc`. See README.md (fork notice).
+-- without `nproc` and logs full test paths. See README.md (fork notice).
 import Conform.TestRunner
 import EvmYul.FFI.ffi
 
@@ -24,7 +24,7 @@ instance : ToString TestResult where
 
 open EvmYul.Conform in
 def log (testFile : System.FilePath) (testName : String) (result : TestResult) (phase : ℕ := 0) : IO Unit :=
-  IO.FS.withFile (logFile phase) .append λ h ↦ h.putStrLn s!"{testFile.fileName.get!}[{testName}] - {result}\n"
+  IO.FS.withFile (logFile phase) .append λ h ↦ h.putStrLn s!"{testFile}[{testName}] - {result}\n"
 
 def directoryBlacklist : List System.FilePath := []
 
@@ -81,11 +81,15 @@ def testFiles (root               : System.FilePath)
   let testResults ← tasks.mapM (IO.wait · >>= IO.ofExcept)
   for (discarded, batch) in testResults do
     discardedFiles := discardedFiles.append discarded
+    for (file, test) in discarded do
+      log file test (.some "Discarded: the test entry could not be parsed.") phase
     for ((file, test), res) in batch do
       log file test res phase
       if res.isNone
       then numSuccess := numSuccess + 1
       else failedTests := failedTests.push test
+  unless discardedFiles.isEmpty do
+    IO.println s!"Discarded (could not be parsed, not counted below): {discardedFiles.size}"
   return (numSuccess, failedTests)
 
 /-- Number of processors: `nproc` (Linux), else `sysctl -n hw.ncpu` (macOS), else 1. -/
