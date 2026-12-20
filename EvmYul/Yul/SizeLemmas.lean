@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 import EvmYul.Yul.Ast
 
 namespace EvmYul
@@ -109,7 +110,8 @@ lemma FunctionDefinition.sizeOf_body_succ_lt_sizeOf : sizeOf (FunctionDefinition
   cases f
   unfold body
   simp +arith
-  exact le_add_right List.zero_lt_sizeOf
+  rename_i params _ _
+  cases params <;> simp +arith
 
 /--
   The size of the head of a list of statements is less than the size of a block containing the whole list.
