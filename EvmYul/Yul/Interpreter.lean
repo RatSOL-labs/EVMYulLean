@@ -1,5 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-20): `switch` executes only the matching case (or the default),
 -- and a block stops at `break`, `continue` or `leave`.
+-- Modified by RatSOL-labs (2026-12-21): `Exception.Revert` carries the revert data.
 import Mathlib.Data.Finmap
 
 import EvmYul.Yul.Ast
@@ -667,7 +668,7 @@ def execTopLevel (fuel : Nat) (stmt : Stmt) (s : State) : State :=
     | .error (.MissingContractFunction _) => default -- We do not model fallback functions
     | .error .InvalidExpression => default
     | .error .YulEXTCODESIZENotImplemented => default
-    | .error .Revert => s
+    | .error (.Revert _) => s
     | .error (.YulHalt s _) => s
     | .ok s => s
 
