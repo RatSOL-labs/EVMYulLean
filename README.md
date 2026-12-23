@@ -2,7 +2,7 @@
 >
 > The fork builds with Lean and Mathlib v4.37.1 (upstream uses v4.22.0). Because Batteries moved `RBMap` and `RBSet` out, they now come from [batteries-recycling](https://github.com/leanprover-community/batteries-recycling) (same code, namespace `RBTree`).
 >
-> Fixes to the Yul semantics and its `<s ... >` notation (`switch` runs only the matching case; a block stops at `break`, `continue` and `leave`; a `switch` without `default` gets an empty default; more builtins are named) are described in [`docs/INTERPRETER-REVIEW.md`](docs/INTERPRETER-REVIEW.md). Yul `revert` keeps its revert data in `Exception.Revert`, as the EVM does. Results of the Ethereum conformance tests on this fork are in [`docs/CONFORMANCE.md`](docs/CONFORMANCE.md).
+> Fixes to the Yul semantics and its `<s ... >` notation (`switch` runs only the matching case; a block stops at `break`, `continue` and `leave`; a `switch` without `default` gets an empty default; more builtins are named) are described in [`docs/INTERPRETER-REVIEW.md`](docs/INTERPRETER-REVIEW.md). Yul `revert` keeps its revert data in `Exception.Revert`, as the EVM does. Yul's `codesize`, `codecopy`, `datasize`, `dataoffset` and `datacopy` read the bytes and data objects of the code being run from the execution environment (`codeBytes`, `dataObjects`), so creation code (constructors) runs. Results of the Ethereum conformance tests on this fork are in [`docs/CONFORMANCE.md`](docs/CONFORMANCE.md).
 
 This repository contains a formal model of the EVM and Yul in Lean 4.
 Where applicable, the underlying EVM primops are used directly by the Yul model.

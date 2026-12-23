@@ -44,8 +44,22 @@ Bugs 1 and 2 did not change any earlier Ratsol result: the Owner example's dispa
 | 14 | `gas()` returns the state's `gasAvailable`; gas is not modelled. | Known limitation (see README). |
 | 15 | No other eager evaluation of the kind that caused bug 4 remains: `if`, `switch` and `for` evaluate only the branch they take. `execSwitchCases`, the old eager helper, is no longer used. | — |
 
+## Creation code (since `ratsol-v0.6`)
+
+A contract's creation code reads its own bytes, which the Yul semantics did not model: `code` in the execution environment is the program as an AST. `solc`'s creation code uses `datasize` and `dataoffset` to find the runtime object inside the creation bytecode, `datacopy` or `codecopy` to copy it to memory, and `codesize` and `codecopy` to read the constructor arguments, which follow the creation bytecode. Before this change `codesize` and `codecopy` were defined for the EVM only, and the data builtins did not exist; in Yul all of them fell through to `step`'s default.
+
+| Builtin | Meaning now |
+|---|---|
+| `codesize()` | Length of `executionEnv.codeBytes`. |
+| `codecopy(t, f, l)`, `datacopy(t, f, l)` | Copy `l` bytes of `executionEnv.codeBytes` from `f` to memory at `t`, zero-padded past the end, as `CODECOPY` does on the EVM (`SharedState.yulCodeCopy`). |
+| `datasize(name)`, `dataoffset(name)` | Size and offset of the object called `name` in `executionEnv.dataObjects`. A name with no object is `InvalidArguments`. |
+
+`codeBytes` and `dataObjects` are new fields of `ExecutionEnv`, empty by default; EVM code ignores them. The data builtins are a new constructor, `Operation.YulData`, that exists for Yul only, so the EVM side is unchanged. Names are compared as the word a Yul string literal denotes (its bytes, left-aligned), because Yul literals are words in this AST; an object name longer than 32 bytes cannot be named.
+
+What the semantics cannot check is that `codeBytes` and `dataObjects` describe the code being run: they are numbers chosen by `solc`'s assembler. A harness that runs creation code must supply them, for example from the same `solc` output as the Yul. `test₆` and `test₇` in `EvmYul/Yul/YulSemanticsTests/Main.lean` run a small program of this shape; both fail on the semantics before this change.
+
 ## Not covered
 
-- External calls (`call`, `staticcall`, `delegatecall`, `callcode`) and `create`: outside the first supported subset; not reviewed in depth and not in the differential test.
+- External calls (`call`, `staticcall`, `delegatecall`, `callcode`) and `create`/`create2`: outside the first supported subset; not reviewed in depth and not in the differential test. Running creation code, as above, does not need `create`: the harness runs it as a call.
 - Logs: only the notation names were checked.
 - The EVM bytecode interpreter: it is exercised by the Ethereum conformance tests (`Conform/`) instead.
