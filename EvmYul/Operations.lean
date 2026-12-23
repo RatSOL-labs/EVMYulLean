@@ -1,3 +1,5 @@
+-- Modified by RatSOL-labs (2026-12-24): Yul's `datasize`, `dataoffset` and `datacopy` are operations
+-- (`Operation.YulData`).
 import EvmYul.UInt256
 import EvmYul.MachineState
 
@@ -555,6 +557,28 @@ inductive SOp : OperationType → Type where
   | protected SELFDESTRUCT : SOp τ
   deriving DecidableEq, Repr
 
+/--
+  Yul's data builtins. They have no opcode: the compiler turns `datasize` and `dataoffset` into
+  constants and `datacopy` into `CODECOPY`.
+-/
+inductive YDOp : OperationType → Type where
+  /--
+    DATASIZE: the size in bytes of the named data object of the code being run
+    δ: 1 ; α: 1
+  -/
+  | protected DATASIZE : YDOp τ
+  /--
+    DATAOFFSET: the offset of the named data object in the code being run
+    δ: 1 ; α: 1
+  -/
+  | protected DATAOFFSET : YDOp τ
+  /--
+    DATACOPY: copy code being run to memory, as CODECOPY
+    δ: 3 ; α: 0
+  -/
+  | protected DATACOPY : YDOp τ
+  deriving DecidableEq, Repr
+
 end Operation
 
 end Operation
@@ -573,6 +597,7 @@ inductive Operation : OperationType → Type where
   | protected Exchange     : ExOp     → Operation .EVM
   | protected Log          : LOp    τ → Operation τ
   | protected System       : SOp    τ → Operation τ
+  | protected YulData      : YDOp .Yul → Operation .Yul
   deriving DecidableEq, Repr
 namespace Operation
 
@@ -736,6 +761,10 @@ abbrev STATICCALL   {τ : OperationType} : Operation τ := .System .STATICCALL
 abbrev REVERT       {τ : OperationType} : Operation τ := .System .REVERT
 abbrev INVALID      {τ : OperationType} : Operation τ := .System .INVALID
 abbrev SELFDESTRUCT {τ : OperationType} : Operation τ := .System .SELFDESTRUCT
+
+abbrev DATASIZE   : Operation .Yul := .YulData .DATASIZE
+abbrev DATAOFFSET : Operation .Yul := .YulData .DATAOFFSET
+abbrev DATACOPY   : Operation .Yul := .YulData .DATACOPY
 
 def isPush {τ : OperationType} : Operation τ → Bool
   | .Push _ => true
