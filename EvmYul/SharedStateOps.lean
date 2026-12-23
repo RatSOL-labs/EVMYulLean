@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-24): `yulCodeCopy`, Yul's `codecopy` and `datacopy`.
 import EvmYul.SharedState
 import EvmYul.StateOps
 import EvmYul.MachineStateOps
@@ -29,6 +30,15 @@ def calldatacopy {τ} (self : SharedState τ) (mstart datastart size : UInt256) 
 def codeCopy  (self : SharedState .EVM) (mstart cstart size : UInt256) : SharedState .EVM :=
   { self with
     memory := self.executionEnv.code.write cstart.toNat self.memory mstart.toNat size.toNat
+    activeWords :=
+      .ofNat (MachineState.M self.activeWords.toNat mstart.toNat size.toNat)
+  }
+
+/-- Yul's `codecopy` and `datacopy`: as `codeCopy`, but from `executionEnv.codeBytes`, because Yul's
+`code` is a program, not bytes. -/
+def yulCodeCopy (self : SharedState .Yul) (mstart cstart size : UInt256) : SharedState .Yul :=
+  { self with
+    memory := self.executionEnv.codeBytes.write cstart.toNat self.memory mstart.toNat size.toNat
     activeWords :=
       .ofNat (MachineState.M self.activeWords.toNat mstart.toNat size.toNat)
   }
