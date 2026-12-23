@@ -1,3 +1,4 @@
+-- Modified by RatSOL-labs (2026-12-24): `dataObjectOp`, Yul's `datasize` and `dataoffset`.
 import EvmYul.Yul.State
 import EvmYul.Yul.Exception
 import EvmYul.Yul.StateOps
@@ -40,6 +41,18 @@ def unaryExecutionEnvOp (op : ExecutionEnv .Yul → UInt256 → UInt256) : Trans
   λ yulState lits ↦
     match lits with
     | [a] => .ok (yulState, .some <| op yulState.executionEnv a)
+    | _ => .error .InvalidArguments
+
+/-- `datasize(name)` and `dataoffset(name)`: `field` of the data object called `name` in
+`executionEnv.dataObjects`. Valid Yul only names objects that exist, so a name that is not there is
+`InvalidArguments`. -/
+def dataObjectOp (field : DataObject → UInt256) : Transformer :=
+  λ yulState lits ↦
+    match lits with
+    | [name] =>
+      match yulState.executionEnv.dataObjects.find? (fun d => decide (d.name = name)) with
+      | some d => .ok (yulState, .some <| field d)
+      | none => .error .InvalidArguments
     | _ => .error .InvalidArguments
 
 def machineStateOp (op : MachineState → UInt256) : Transformer :=
