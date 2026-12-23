@@ -1,5 +1,7 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 -- Modified by RatSOL-labs (2026-12-21): Yul `revert` keeps its revert data in `Exception.Revert`.
+-- Modified by RatSOL-labs (2026-12-24): Yul's `codesize`, `codecopy` and `datacopy` read
+-- `executionEnv.codeBytes`; `datasize` and `dataoffset` read `executionEnv.dataObjects`.
 import EvmYul.Operations
 
 import EvmYul.Yul.State
@@ -302,6 +304,16 @@ def step {τ : OperationType} (op : Operation τ) (arg : Option (UInt256 × Nat)
       dispatchExecutionEnvOp .EVM (.ofNat ∘ ByteArray.size ∘ ExecutionEnv.code)
     | .EVM, .CODECOPY =>
       dispatchTernaryCopyOp .EVM .codeCopy
+    | .Yul, .CODESIZE =>
+      Yul.executionEnvOp (.ofNat ∘ ByteArray.size ∘ ExecutionEnv.codeBytes)
+    | .Yul, .CODECOPY =>
+      Yul.ternaryCopyOp .yulCodeCopy
+    | .Yul, .DATASIZE =>
+      Yul.dataObjectOp DataObject.size
+    | .Yul, .DATAOFFSET =>
+      Yul.dataObjectOp DataObject.offset
+    | .Yul, .DATACOPY =>
+      Yul.ternaryCopyOp .yulCodeCopy
     | τ, .GASPRICE =>
       dispatchExecutionEnvOp τ (.ofNat ∘ ExecutionEnv.gasPrice)
     | .EVM, .EXTCODESIZE =>

@@ -1,4 +1,5 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
+-- Modified by RatSOL-labs (2026-12-24): tests of creation code (`test₆`, `test₇`).
 import EvmYul.Yul.Interpreter
 import EvmYul.Yul.YulNotation
 
@@ -1246,6 +1247,48 @@ def test₅ :=
   | .ok s => s!"{s.toSharedState.accountMap.toList.map (fun (a : AccountAddress × Account .Yul) => repr a.1 ++ " " ++ repr a.2.storage.toList)}"
 
 
+-- Added by RatSOL-labs: creation code reads its own bytes. `codeBytes` stands for a program of 8
+-- bytes (data object 1) whose last 3 bytes are an object to deploy (data object 2), followed by one
+-- constructor argument, 42. The code stores the argument and its size, then returns object 2.
+def creationBytes : ByteArray :=
+  ⟨#[0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7]⟩ ++ UInt256.toByteArray ⟨42⟩
+
+def creationCode : Stmt :=
+  <s {
+    let programSize := datasize(1)
+    let argSize := sub(codesize(), programSize)
+    codecopy(0, programSize, argSize)
+    sstore(0, mload(0))
+    sstore(1, argSize)
+    let n := datasize(2)
+    datacopy(64, dataoffset(2), n)
+    return(64, n)
+  } >
+
+def stateEg₆ (objects : List DataObject) : Yul.State :=
+  Yul.State.Ok
+    { stateEg₁.toSharedState with
+      executionEnv :=
+        { stateEg₁.toSharedState.executionEnv with
+          codeOwner := storage2Address
+          codeBytes := creationBytes
+          dataObjects := objects } }
+    Inhabited.default
+
+def test₆ :=
+  let objects := [⟨⟨1⟩, ⟨0⟩, ⟨8⟩⟩, ⟨⟨2⟩, ⟨5⟩, ⟨3⟩⟩]
+  match exec 99 creationCode .none (stateEg₆ objects) with
+  | .error (.YulHalt s _) =>
+    s!"{(s.toSharedState.accountMap.find? storage2Address).map (fun (a : Account .Yul) => a.storage.toList)} {s.toSharedState.H_return.toList}"
+  | .error e => s!"{repr e}"
+  | .ok _ => "no return"
+
+-- A name with no data object is invalid.
+def test₇ :=
+  match exec 99 creationCode .none (stateEg₆ [⟨⟨2⟩, ⟨5⟩, ⟨3⟩⟩]) with
+  | .error e => repr e
+  | .ok _ => "no error"
+
 end Yul
 
 end EvmYul
@@ -1260,3 +1303,5 @@ def main : IO Unit := do
   IO.println (s!"test₃: {test₃} -- " ++ (if s!"{test₃}" = "StaticModeViolation" then "Success" else "Failure"))
   IO.println (s!"test₄: {test₄} -- " ++ (if s!"{test₄}" = "[1 [], 2 [(0, 5)], 3 [], 4 []]" then "Success" else "Failure"))
   IO.println (s!"test₅: {test₅} -- " ++ (if s!"{test₅}" = "[1 [], 2 [(0, 5)], 3 [], 4 []]" then "Success" else "Failure"))
+  IO.println (s!"test₆: {test₆} -- " ++ (if s!"{test₆}" = "(some [(0, 42), (1, 32)]) [165, 166, 167]" then "Success" else "Failure"))
+  IO.println (s!"test₇: {test₇} -- " ++ (if s!"{test₇}" = "InvalidArguments" then "Success" else "Failure"))
