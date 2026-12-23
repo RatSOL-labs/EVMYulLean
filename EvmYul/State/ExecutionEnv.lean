@@ -1,9 +1,22 @@
+-- Modified by RatSOL-labs (2026-12-24): Yul code sees its bytes and data objects through `codeBytes`
+-- and `dataObjects`.
 import EvmYul.Wheels
 import EvmYul.UInt256
 import EvmYul.State.BlockHeader
 import EvmYul.Yul.Ast
 
 namespace EvmYul
+
+/--
+A data object of the code being run, as Yul's `datasize` and `dataoffset` see it: `name` is the
+object's name as a Yul string literal (the word that literal denotes: its bytes left-aligned),
+`offset` is where the object starts in the code and `size` is its length in bytes.
+-/
+structure DataObject where
+  name   : UInt256
+  offset : UInt256
+  size   : UInt256
+  deriving BEq, Inhabited, Repr
 
 /--
 The execution envorinment `I` `ExecutionEnv`. Section 9.3.
@@ -17,6 +30,12 @@ The execution envorinment `I` `ExecutionEnv`. Section 9.3.
 - `header`    `I_H`
 - `depth`     `Iₑ`
 - `perm`      `I_w`
+
+In Yul, `code` is the program (an AST), which has no bytes. `codeBytes` are the bytes that Yul's
+`codesize`, `codecopy` and `datacopy` see, and `dataObjects` are the objects `datasize` and
+`dataoffset` name. For a contract's creation code these are the creation bytecode followed by the
+constructor arguments, and the objects compiled into it. Both are empty by default; EVM code reads
+`code` and ignores them.
 -/
 structure ExecutionEnv (τ : OperationType) where
   codeOwner : AccountAddress
@@ -30,6 +49,8 @@ structure ExecutionEnv (τ : OperationType) where
   depth     : ℕ
   perm      : Bool
   blobVersionedHashes : List ByteArray
+  codeBytes : ByteArray := .empty
+  dataObjects : List DataObject := []
   deriving BEq, Inhabited, Repr
 
 def prevRandao {τ} (e : ExecutionEnv τ) : UInt256 :=
