@@ -1,5 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1; a `switch` without
 -- `default` gets an empty default, and more builtins are named. See README.md (fork notice).
+-- Modified by RatSOL-labs (2026-12-24): `datasize`, `dataoffset` and `datacopy` are named.
 import EvmYul.Yul.Ast
 import Lean.Parser
 import EvmYul.Operations
@@ -216,6 +217,11 @@ def parseFunction : String → PrimOp ⊕ Identifier
   | "blobhash" => .inl .BLOBHASH
   | "prevrandao" => .inl .PREVRANDAO
   | "selfdestruct" => .inl .SELFDESTRUCT
+  -- Added by RatSOL-labs: Yul's data builtins, used by creation code. The notation has no string
+  -- literals, so their name argument is written as the word the string literal denotes.
+  | "datasize" => .inl .DATASIZE
+  | "dataoffset" => .inl .DATAOFFSET
+  | "datacopy" => .inl .DATACOPY
   | userF => .inr userF
 
 partial def translateExpr (expr : TSyntax `expr) : TermElabM Term :=
@@ -469,6 +475,10 @@ example : <s {
     leave
   }
 > = Stmt.Block [Stmt.If (.Lit ⟨1⟩) [.Leave], .Leave] := rfl
+
+example : <<datasize(7)>> = .Call (.inl .DATASIZE) [.Lit ⟨7⟩] := rfl
+example : <<dataoffset(7)>> = .Call (.inl .DATAOFFSET) [.Lit ⟨7⟩] := rfl
+example : <s datacopy(0, 1, 2) > = .ExprStmtCall (.Call (.inl .DATACOPY) [.Lit ⟨0⟩, .Lit ⟨1⟩, .Lit ⟨2⟩]) := rfl
 
 end Notation
 
