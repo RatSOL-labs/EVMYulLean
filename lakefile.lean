@@ -1,4 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
+-- Modified by RatSOL-labs (2026-12-24): only `conform` fetches the EthereumTests submodule, in this
+-- package's directory.
 import Lake
 open Lake DSL System
 
@@ -66,12 +68,20 @@ extern_lib libleanffi pkg := do
   -- our own `ffi.c`
   let ffiO ← ffi.o.fetch
 
-  if !(←System.FilePath.pathExists "EthereumTests") then
-    dbg_trace s!"Cloning EthereumTests into a submodule."
-    discard <| IO.Process.run {cmd := "git", args := #["submodule", "update", "--init"]}
-
   let name := nameToStaticLib "leanffi"
   buildStaticLib (pkg.staticLibDir / name) #[sha256O, keccak256, ffiO]
+
+-- The Ethereum tests that `conform` reads. Only `conform` needs this target, so building the
+-- library, or a package that requires this one, does not touch the submodule.
+target ethereumTests pkg : Unit := do
+  -- Git leaves an uninitialized submodule as an empty directory, so look for its `.git` file.
+  -- Both the path and the directory git runs in are the package's, not the working directory.
+  if !(← (pkg.dir / "EthereumTests" / ".git").pathExists) then
+    dbg_trace s!"Cloning EthereumTests into a submodule."
+    discard <| IO.Process.run {
+      cmd := "git", args := #["submodule", "update", "--init", "--depth", "1", "EthereumTests"],
+      cwd := pkg.dir }
+  return pure ()
 
 lean_lib «Conform»
 
@@ -81,6 +91,7 @@ lean_lib «EvmYul»
 @[test_driver]
 lean_exe «conform» where
   root := `Conform.Main
+  needs := #[ethereumTests]
 
 lean_exe «yulSemanticsTests» where
   root := `EvmYul.Yul.YulSemanticsTests.Main
