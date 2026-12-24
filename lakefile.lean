@@ -71,10 +71,14 @@ extern_lib libleanffi pkg := do
 
 -- The Ethereum tests that `conform` reads. Only `conform` needs this target, so building the
 -- library, or a package that requires this one, does not touch the submodule.
-target ethereumTests : Unit := do
-  if !(←System.FilePath.pathExists "EthereumTests") then
+target ethereumTests pkg : Unit := do
+  -- Git leaves an uninitialized submodule as an empty directory, so look for its `.git` file.
+  -- The path is the package's, not the working directory's, and so is the repository git updates.
+  if !(← (pkg.dir / "EthereumTests" / ".git").pathExists) then
     dbg_trace s!"Cloning EthereumTests into a submodule."
-    discard <| IO.Process.run {cmd := "git", args := #["submodule", "update", "--init"]}
+    discard <| IO.Process.run {
+      cmd := "git", args := #["submodule", "update", "--init", "--depth", "1", "EthereumTests"],
+      cwd := pkg.dir }
   return pure ()
 
 lean_lib «Conform»
