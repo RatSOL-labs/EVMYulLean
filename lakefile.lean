@@ -66,12 +66,16 @@ extern_lib libleanffi pkg := do
   -- our own `ffi.c`
   let ffiO ← ffi.o.fetch
 
+  let name := nameToStaticLib "leanffi"
+  buildStaticLib (pkg.staticLibDir / name) #[sha256O, keccak256, ffiO]
+
+-- The Ethereum tests that `conform` reads. Only `conform` needs this target, so building the
+-- library, or a package that requires this one, does not touch the submodule.
+target ethereumTests : Unit := do
   if !(←System.FilePath.pathExists "EthereumTests") then
     dbg_trace s!"Cloning EthereumTests into a submodule."
     discard <| IO.Process.run {cmd := "git", args := #["submodule", "update", "--init"]}
-
-  let name := nameToStaticLib "leanffi"
-  buildStaticLib (pkg.staticLibDir / name) #[sha256O, keccak256, ffiO]
+  return pure ()
 
 lean_lib «Conform»
 
@@ -81,6 +85,7 @@ lean_lib «EvmYul»
 @[test_driver]
 lean_exe «conform» where
   root := `Conform.Main
+  needs := #[ethereumTests]
 
 lean_exe «yulSemanticsTests» where
   root := `EvmYul.Yul.YulSemanticsTests.Main
