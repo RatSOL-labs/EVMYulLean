@@ -1,4 +1,5 @@
--- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
+-- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. (2026-12-24): only `conform`
+-- fetches the EthereumTests submodule, in this package's directory. See README.md (fork notice).
 import Lake
 open Lake DSL System
 

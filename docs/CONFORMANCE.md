@@ -8,7 +8,7 @@ RatSOL-labs, 2026-12-20. Fork state of the full run: `ratsol-v0.3` with the runn
 
 ## Setup
 
-- Tests: submodule `EthereumTests` at the commit this repository pins, `08839f5` ("refill all tests with cancun only", 2024-06-12), fetched with `git submodule update --init --depth 1 EthereumTests` (648 MB).
+- Tests: submodule `EthereumTests` at the commit this repository pins, `08839f5` ("refill all tests with cancun only", 2024-06-12), fetched with `git submodule update --init --depth 1 EthereumTests` (648 MB). Building `conform` runs this command when the submodule is not checked out.
 - Only `Cancun` tests run (the runner skips other networks): 22,332 tests in `BlockchainTests` (GeneralStateTests 21,758, ValidBlocks 443, InvalidBlocks 131). `TransitionTests` has no Cancun test.
 - Runner: `lake exe conform 8` (the same as `lake test -- 8`, 8 threads), in three phases as in `Conform/Main.lean`: everything except performance tests, then `VMTests/vmPerformance`, then seven tests scheduled on their own.
 - Machine: macOS, Apple silicon, 10 cores. The precompiles and the state root are computed by the Python scripts in `EvmYul/EllipticCurvesPy`, with Python 3.9 and `coincurve`, `pycryptodome`, `py_ecc`, `eth-typing`, `typing-extensions` in a virtual environment (`coincurve` did not build on Python 3.14). Wall time: 2 h 2 min, most of it spent starting a Python process for each state root.
