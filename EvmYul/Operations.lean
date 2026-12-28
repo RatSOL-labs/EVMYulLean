@@ -1,5 +1,6 @@
 -- Modified by RatSOL-labs (2026-12-24): Yul's `datasize`, `dataoffset` and `datacopy` are operations
 -- (`Operation.YulData`).
+-- Modified by RatSOL-labs (2026-12-28): Yul's `setimmutable` and `loadimmutable` are operations too.
 import EvmYul.UInt256
 import EvmYul.MachineState
 
@@ -559,7 +560,8 @@ inductive SOp : OperationType → Type where
 
 /--
   Yul's data builtins. They have no opcode: the compiler turns `datasize` and `dataoffset` into
-  constants and `datacopy` into `CODECOPY`.
+  constants, `datacopy` into `CODECOPY`, `loadimmutable` into a `PUSH32` of a placeholder in the
+  runtime code, and `setimmutable` into writes over those placeholders in memory.
 -/
 inductive YDOp : OperationType → Type where
   /--
@@ -577,6 +579,16 @@ inductive YDOp : OperationType → Type where
     δ: 3 ; α: 0
   -/
   | protected DATACOPY : YDOp τ
+  /--
+    SETIMMUTABLE: give the named immutable its value in the runtime code at an offset in memory
+    δ: 3 ; α: 0
+  -/
+  | protected SETIMMUTABLE : YDOp τ
+  /--
+    LOADIMMUTABLE: the value of the named immutable in the code being run
+    δ: 1 ; α: 1
+  -/
+  | protected LOADIMMUTABLE : YDOp τ
   deriving DecidableEq, Repr
 
 end Operation
@@ -765,6 +777,8 @@ abbrev SELFDESTRUCT {τ : OperationType} : Operation τ := .System .SELFDESTRUCT
 abbrev DATASIZE   : Operation .Yul := .YulData .DATASIZE
 abbrev DATAOFFSET : Operation .Yul := .YulData .DATAOFFSET
 abbrev DATACOPY   : Operation .Yul := .YulData .DATACOPY
+abbrev SETIMMUTABLE  : Operation .Yul := .YulData .SETIMMUTABLE
+abbrev LOADIMMUTABLE : Operation .Yul := .YulData .LOADIMMUTABLE
 
 def isPush {τ : OperationType} : Operation τ → Bool
   | .Push _ => true
