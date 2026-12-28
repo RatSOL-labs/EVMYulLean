@@ -1,6 +1,7 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1; a `switch` without
 -- `default` gets an empty default, and more builtins are named. See README.md (fork notice).
 -- Modified by RatSOL-labs (2026-12-24): `datasize`, `dataoffset` and `datacopy` are named.
+-- Modified by RatSOL-labs (2026-12-28): `setimmutable` and `loadimmutable` are named.
 import EvmYul.Yul.Ast
 import Lean.Parser
 import EvmYul.Operations
@@ -197,7 +198,6 @@ def parseFunction : String → PrimOp ⊕ Identifier
   | "staticcall" => .inl .STATICCALL
   | "delegatecall" => .inl .DELEGATECALL
   | "callcode" => .inl .CALLCODE
-  -- | "loadimmutable" => .inl  .LOADI
   | "log0" => .inl .LOG0
   | "log1" => .inl .LOG1
   | "log2" => .inl .LOG2
@@ -222,6 +222,8 @@ def parseFunction : String → PrimOp ⊕ Identifier
   | "datasize" => .inl .DATASIZE
   | "dataoffset" => .inl .DATAOFFSET
   | "datacopy" => .inl .DATACOPY
+  | "setimmutable" => .inl .SETIMMUTABLE
+  | "loadimmutable" => .inl .LOADIMMUTABLE
   | userF => .inr userF
 
 partial def translateExpr (expr : TSyntax `expr) : TermElabM Term :=
@@ -478,6 +480,8 @@ example : <s {
 
 example : <<datasize(7)>> = .Call (.inl .DATASIZE) [.Lit ⟨7⟩] := rfl
 example : <<dataoffset(7)>> = .Call (.inl .DATAOFFSET) [.Lit ⟨7⟩] := rfl
+example : <<loadimmutable(7)>> = .Call (.inl .LOADIMMUTABLE) [.Lit ⟨7⟩] := rfl
+example : <s setimmutable(0, 1, 2) > = .ExprStmtCall (.Call (.inl .SETIMMUTABLE) [.Lit ⟨0⟩, .Lit ⟨1⟩, .Lit ⟨2⟩]) := rfl
 example : <s datacopy(0, 1, 2) > = .ExprStmtCall (.Call (.inl .DATACOPY) [.Lit ⟨0⟩, .Lit ⟨1⟩, .Lit ⟨2⟩]) := rfl
 
 end Notation
