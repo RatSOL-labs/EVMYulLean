@@ -58,6 +58,19 @@ A contract's creation code reads its own bytes, which the Yul semantics did not 
 
 What the semantics cannot check is that `codeBytes` and `dataObjects` describe the code being run: they are numbers chosen by `solc`'s assembler. A harness that runs creation code must supply them, for example from the same `solc` output as the Yul. `test₆` and `test₇` in `EvmYul/Yul/YulSemanticsTests/Main.lean` run a small program of this shape; both fail on the semantics before this change.
 
+## Immutables (since `ratsol-v0.7`)
+
+The value of an `immutable` is a part of the runtime code. `solc` compiles `loadimmutable(name)` into a `PUSH32` of 32 zero bytes, a placeholder, and `setimmutable(offset, name, value)` in the creation code into writes of the value over each placeholder of that name, in the copy of the runtime code that starts at `offset` in memory. The creation code then returns that copy. Before this change neither builtin existed here.
+
+| Builtin | Meaning now |
+|---|---|
+| `setimmutable(offset, name, value)` | Sets `name` to `value` in `executionEnv.immutables`. Memory does not change, and `offset` is not used. |
+| `loadimmutable(name)` | The value of `name` in `executionEnv.immutables`; 0 if it has none, as the placeholder. |
+
+`immutables` is a new field of `ExecutionEnv`, empty by default; EVM code ignores it. Names are words, as those of data objects.
+
+So a deployment here gives the runtime code with its placeholders, in the return data, and the values next to it, in the environment of the final state; a call of the runtime code has to be given these values. On the EVM the two are one byte string. The placeholders' positions are chosen by `solc`'s assembler (`immutableReferences` in its output), and the differential test in `ratsol-lean` writes the values at these positions and compares the result with the code the EVM deploys. The one program that could tell the difference is creation code that reads its copy of the runtime code after `setimmutable`, which `solc` does not write: it returns the copy right away. `test₈` and `test₉` in `EvmYul/Yul/YulSemanticsTests/Main.lean` run both builtins.
+
 ## Not covered
 
 - External calls (`call`, `staticcall`, `delegatecall`, `callcode`) and `create`/`create2`: outside the first supported subset; not reviewed in depth and not in the differential test. Running creation code, as above, does not need `create`: the harness runs it as a call.
