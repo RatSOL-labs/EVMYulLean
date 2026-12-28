@@ -1289,6 +1289,34 @@ def test₇ :=
   | .error e => repr e
   | .ok _ => "no error"
 
+-- Added by RatSOL-labs: `setimmutable` keeps the last value of each name and leaves memory as it is.
+def test₈ :=
+  let code := <s {
+    mstore(0, 7)
+    setimmutable(0, 3, 41)
+    setimmutable(0, 5, 9)
+    setimmutable(0, 3, 42)
+    return(0, 32)
+  } >
+  match exec 99 code .none (stateEg₆ []) with
+  | .error (.YulHalt s _) =>
+    s!"{s.toSharedState.executionEnv.immutables.toList} {fromByteArrayBigEndian s.toSharedState.H_return}"
+  | .error e => s!"{repr e}"
+  | .ok _ => "no return"
+
+-- Added by RatSOL-labs: `loadimmutable` reads a value the code was given, and 0 for any other name.
+def test₉ :=
+  let code := <s {
+    sstore(0, loadimmutable(3))
+    sstore(1, add(loadimmutable(4), 1))
+  } >
+  let s₀ := (stateEg₆ []).toSharedState
+  let env := { s₀.executionEnv with immutables := (∅ : Storage).insert ⟨3⟩ ⟨42⟩ }
+  match exec 99 code .none (.Ok { s₀ with executionEnv := env } Inhabited.default) with
+  | .error e => s!"{repr e}"
+  | .ok s =>
+    s!"{(s.toSharedState.accountMap.find? storage2Address).map (fun (a : Account .Yul) => a.storage.toList)}"
+
 end Yul
 
 end EvmYul
@@ -1305,3 +1333,5 @@ def main : IO Unit := do
   IO.println (s!"test₅: {test₅} -- " ++ (if s!"{test₅}" = "[1 [], 2 [(0, 5)], 3 [], 4 []]" then "Success" else "Failure"))
   IO.println (s!"test₆: {test₆} -- " ++ (if s!"{test₆}" = "(some [(0, 42), (1, 32)]) [165, 166, 167]" then "Success" else "Failure"))
   IO.println (s!"test₇: {test₇} -- " ++ (if s!"{test₇}" = "InvalidArguments" then "Success" else "Failure"))
+  IO.println (s!"test₈: {test₈} -- " ++ (if s!"{test₈}" = "[(3, 42), (5, 9)] 7" then "Success" else "Failure"))
+  IO.println (s!"test₉: {test₉} -- " ++ (if s!"{test₉}" = "(some [(0, 42), (1, 1)])" then "Success" else "Failure"))
