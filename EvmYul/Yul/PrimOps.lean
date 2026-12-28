@@ -1,4 +1,5 @@
 -- Modified by RatSOL-labs (2026-12-24): `dataObjectOp`, Yul's `datasize` and `dataoffset`.
+-- Modified by RatSOL-labs (2026-12-28): `setImmutableOp` and `loadImmutableOp`.
 import EvmYul.Yul.State
 import EvmYul.Yul.Exception
 import EvmYul.Yul.StateOps
@@ -53,6 +54,30 @@ def dataObjectOp (field : DataObject → UInt256) : Transformer :=
       match yulState.executionEnv.dataObjects.find? (fun d => decide (d.name = name)) with
       | some d => .ok (yulState, .some <| field d)
       | none => .error .InvalidArguments
+    | _ => .error .InvalidArguments
+
+/-- `setimmutable(offset, name, value)`: the immutable `name` has the value `value` in the runtime code
+that creation code has copied to memory at `offset`.
+
+The value is kept in `executionEnv.immutables`, and memory is left as it is. On the EVM the value is
+written over the placeholders of `name` in that code, so the bytes the creation code then returns
+differ from the ones here in the placeholders only: they are the runtime code and its immutables in
+one. Code that reads its copy of the runtime code after `setimmutable` would see the difference; the
+code `solc` writes returns it right away. -/
+def setImmutableOp : Transformer :=
+  λ yulState lits ↦
+    match lits with
+    | [_, name, value] =>
+      let s := yulState.toSharedState
+      let env := { s.executionEnv with immutables := s.executionEnv.immutables.insert name value }
+      .ok (yulState.setSharedState { s with executionEnv := env }, none)
+    | _ => .error .InvalidArguments
+
+/-- `loadimmutable(name)`: the value of the immutable `name`, 0 if it has none. -/
+def loadImmutableOp : Transformer :=
+  λ yulState lits ↦
+    match lits with
+    | [name] => .ok (yulState, .some <| (yulState.executionEnv.immutables.find? name).getD (.ofNat 0))
     | _ => .error .InvalidArguments
 
 def machineStateOp (op : MachineState → UInt256) : Transformer :=

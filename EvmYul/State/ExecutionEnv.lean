@@ -1,8 +1,10 @@
 -- Modified by RatSOL-labs (2026-12-24): Yul code sees its bytes and data objects through `codeBytes`
 -- and `dataObjects`.
+-- Modified by RatSOL-labs (2026-12-28): `immutables`, the values of a contract's immutables.
 import EvmYul.Wheels
 import EvmYul.UInt256
 import EvmYul.State.BlockHeader
+import EvmYul.Maps.StorageMap
 import EvmYul.Yul.Ast
 
 namespace EvmYul
@@ -36,6 +38,11 @@ In Yul, `code` is the program (an AST), which has no bytes. `codeBytes` are the 
 `dataoffset` name. For a contract's creation code these are the creation bytecode followed by the
 constructor arguments, and the objects compiled into it. Both are empty by default; EVM code reads
 `code` and ignores them.
+
+`immutables` are the values of the contract's immutables, by name (the word of the Yul string literal,
+as in `DataObject`). In runtime code they are a part of the code: `loadimmutable` reads them, and a
+name that is not there is 0, as the placeholder the compiler leaves in the bytecode. In creation code
+they are the values `setimmutable` has set so far, for the runtime code that is about to be returned.
 -/
 structure ExecutionEnv (τ : OperationType) where
   codeOwner : AccountAddress
@@ -51,6 +58,7 @@ structure ExecutionEnv (τ : OperationType) where
   blobVersionedHashes : List ByteArray
   codeBytes : ByteArray := .empty
   dataObjects : List DataObject := []
+  immutables : Storage := ∅
   deriving BEq, Inhabited, Repr
 
 def prevRandao {τ} (e : ExecutionEnv τ) : UInt256 :=
