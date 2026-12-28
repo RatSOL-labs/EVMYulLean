@@ -2,6 +2,8 @@
 -- Modified by RatSOL-labs (2026-12-21): Yul `revert` keeps its revert data in `Exception.Revert`.
 -- Modified by RatSOL-labs (2026-12-24): Yul's `codesize`, `codecopy` and `datacopy` read
 -- `executionEnv.codeBytes`; `datasize` and `dataoffset` read `executionEnv.dataObjects`.
+-- Modified by RatSOL-labs (2026-12-28): Yul's `setimmutable` and `loadimmutable` write and read
+-- `executionEnv.immutables`.
 import EvmYul.Operations
 
 import EvmYul.Yul.State
@@ -314,6 +316,10 @@ def step {τ : OperationType} (op : Operation τ) (arg : Option (UInt256 × Nat)
       Yul.dataObjectOp DataObject.offset
     | .Yul, .DATACOPY =>
       Yul.ternaryCopyOp .yulCodeCopy
+    | .Yul, .SETIMMUTABLE =>
+      Yul.setImmutableOp
+    | .Yul, .LOADIMMUTABLE =>
+      Yul.loadImmutableOp
     | τ, .GASPRICE =>
       dispatchExecutionEnvOp τ (.ofNat ∘ ExecutionEnv.gasPrice)
     | .EVM, .EXTCODESIZE =>
