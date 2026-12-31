@@ -1,6 +1,8 @@
 -- Modified by RatSOL-labs (2026-12-20): ported to Lean and Mathlib v4.37.1. See README.md (fork notice).
 -- Modified by RatSOL-labs (2026-12-24): only `conform` fetches the EthereumTests submodule, in this
 -- package's directory.
+-- Modified by RatSOL-labs (2026-12-31): the C code of SHA-256 and keccak256 is in `third_party` instead
+-- of being cloned by the build; `hashTests` was added.
 import Lake
 open Lake DSL System
 
@@ -21,50 +23,37 @@ package «evmyul» {
   allowNonModules := true
 }
 
-def cloneWithCache (pkg : NPackage _package.name) (dirname url : String) : FetchM (Job GitRepo) := do
-  let repoDir : GitRepo := ⟨pkg.dir / dirname⟩
-  if !(← repoDir.dir.pathExists) then dbg_trace s!"Cloning: {url}"; GitRepo.clone url repoDir
-  return pure repoDir
+-- SHA-256 and keccak256 in C, copied from their repositories at fixed commits (`third_party/README.md`),
+-- so that every build of one version of this package compiles the same code.
+def sha2Dir (pkg : Package) : FilePath := pkg.dir / "third_party" / "sha-2"
 
-target cloneSha2 pkg : GitRepo := cloneWithCache pkg "sha2" "https://github.com/amosnier/sha-2.git"
-
-target cloneKeccak256 pkg : GitRepo := cloneWithCache pkg "keccak256" "https://github.com/brainhub/SHA3IUF.git"
-
-def hash256CDir (hash256repo : GitRepo) : FilePath :=
-  hash256repo.dir
+def keccak256Dir (pkg : Package) : FilePath := pkg.dir / "third_party" / "SHA3IUF"
 
 abbrev compiler := "cc"
 
+/-- Compiles one C file. It is compiled again when it, or one of the `headers`, changes. -/
+def buildFFIObj (pkg : Package) (src : FilePath) (headers includeDirs : Array FilePath) :
+    FetchM (Job FilePath) := do
+  let some name := src.fileStem | error s!"no file name: {src}"
+  let srcJob ← inputTextFile src
+  let weakArgs := includeDirs.foldl (init := #[]) fun args dir => args ++ #["-I", dir.toString]
+  buildO (pkg.buildDir / s!"{name}.o") srcJob weakArgs #["-fPIC"] compiler do
+    addLeanTrace
+    for header in headers do
+      addTrace (← computeTrace (TextFilePath.mk header))
+    return .nil
+
 target ffi.o pkg : FilePath := do
-  let sha2 ← (←cloneSha2.fetch).await
-  let keccak256 ← (←cloneKeccak256.fetch).await
-  let oFile := pkg.buildDir / "ffi.o"
-  let srcJob ← inputTextFile <| pkg.dir / "EvmYul" / "FFI" / "ffi.c"
-  let weakArgs := #[
-    "-I", (← getLeanIncludeDir).toString,
-    "-I", sha2.dir.toString,
-    "-I", keccak256.dir.toString
-  ]
-  buildO oFile srcJob weakArgs #["-fPIC"] compiler getLeanTrace
-
-def buildFFILib (pkg : Package) (repo : GitRepo) (fileName : String) : FetchM (Job FilePath) := do
-  let srcJob ← inputTextFile $ repo.dir / fileName |>.addExtension "c"
-  let oFile := pkg.buildDir / fileName |>.addExtension "o"
-  let includeArgs := #["-I", repo.dir.toString]
-  let weakArgs := includeArgs
-  buildO oFile srcJob weakArgs #["-fPIC"] compiler getLeanTrace
-
-def buildSha256Obj (pkg : Package) (fileName : String) := do
-  buildFFILib pkg (← (←cloneSha2.fetch).await).1 fileName
-
-def buildKeccak256Obj (pkg : Package) (fileName : String) := do
-  buildFFILib pkg (← (←cloneKeccak256.fetch).await).1 fileName
+  buildFFIObj pkg (pkg.dir / "EvmYul" / "FFI" / "ffi.c")
+    #[sha2Dir pkg / "sha-256.h", keccak256Dir pkg / "sha3.h"]
+    #[← getLeanIncludeDir, sha2Dir pkg, keccak256Dir pkg]
 
 extern_lib libleanffi pkg := do
   -- In the static lib we include:
   -- the `sha-256` library itself
-  let sha256O ← buildSha256Obj pkg "sha-256"
-  let keccak256 ← buildKeccak256Obj pkg "sha3"
+  let sha256O ← buildFFIObj pkg (sha2Dir pkg / "sha-256.c") #[sha2Dir pkg / "sha-256.h"] #[]
+  -- and the keccak256 one
+  let keccak256 ← buildFFIObj pkg (keccak256Dir pkg / "sha3.c") #[keccak256Dir pkg / "sha3.h"] #[]
   -- our own `ffi.c`
   let ffiO ← ffi.o.fetch
 
@@ -95,3 +84,6 @@ lean_exe «conform» where
 
 lean_exe «yulSemanticsTests» where
   root := `EvmYul.Yul.YulSemanticsTests.Main
+
+lean_exe «hashTests» where
+  root := `EvmYul.FFI.HashTests

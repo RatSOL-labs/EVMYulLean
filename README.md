@@ -1,6 +1,6 @@
 > **Unofficial fork.** This is RatSOL-labs' fork of [NethermindEth/EVMYulLean](https://github.com/NethermindEth/EVMYulLean), based on upstream commit [`047f630`](https://github.com/NethermindEth/EVMYulLean/commit/047f63070309f436b66c61e276ab3b6d1169265a), which is licensed under the Apache License 2.0 (see [`license.txt`](license.txt)). It is not affiliated with or endorsed by Nethermind. It serves as the pinned Yul/EVM semantics for [RatSOL](https://ratsol.dev): [`ratsol-lean`](https://github.com/RatSOL-labs/ratsol-lean) requires it by a `ratsol-v*` tag. Files changed by RatSOL-labs carry a notice saying so, and all changes can be reviewed as the diff against the tag `upstream-047f630`.
 >
-> The fork builds with Lean and Mathlib v4.37.1 (upstream uses v4.22.0). Because Batteries moved `RBMap` and `RBSet` out, they now come from [batteries-recycling](https://github.com/leanprover-community/batteries-recycling) (same code, namespace `RBTree`). Only the conformance runner (`lake test`, `lake exe conform`) fetches the `EthereumTests` submodule, into this repository, so building the library, or a package that requires this one, leaves the submodule alone.
+> The fork builds with Lean and Mathlib v4.37.1 (upstream uses v4.22.0). Because Batteries moved `RBMap` and `RBSet` out, they now come from [batteries-recycling](https://github.com/leanprover-community/batteries-recycling) (same code, namespace `RBTree`). Only the conformance runner (`lake test`, `lake exe conform`) fetches the `EthereumTests` submodule, into this repository, so building the library, or a package that requires this one, leaves the submodule alone. The C code of SHA-256 and keccak256, which upstream's build clones, is in [`third_party`](third_party/README.md), so a build always compiles the same code.
 >
 > Fixes to the Yul semantics and its `<s ... >` notation (`switch` runs only the matching case; a block stops at `break`, `continue` and `leave`; a `switch` without `default` gets an empty default; more builtins are named) are described in [`docs/INTERPRETER-REVIEW.md`](docs/INTERPRETER-REVIEW.md). Yul `revert` keeps its revert data in `Exception.Revert`, as the EVM does. Yul's `codesize`, `codecopy`, `datasize`, `dataoffset` and `datacopy` read the bytes and data objects of the code being run from the execution environment (`codeBytes`, `dataObjects`), so creation code (constructors) runs. `setimmutable` and `loadimmutable` set and read the values of a contract's immutables, which the environment holds by name (`immutables`). Results of the Ethereum conformance tests on this fork are in [`docs/CONFORMANCE.md`](docs/CONFORMANCE.md).
 
@@ -86,6 +86,10 @@ To execute the Yul semantics tests run:
 `lake exe yulSemanticsTests`
 
 These tests are defined in `EvmYul/Yul/YulSemanticsTests/Main.lean`.
+
+# Hash tests
+
+`lake exe hashTests` checks the C implementations of SHA-256 and keccak256 in [`third_party`](third_party/README.md) against known answers.
 
 # Limitations of the Yul semantics
 
